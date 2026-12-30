@@ -8,6 +8,9 @@
 
 set -euo pipefail
 
+# pnpm cần CI=true khi chạy không có TTY, không thì dừng ở bước thay node_modules (như visagps)
+export CI=true
+
 REPO_DIR="/opt/paydochub"
 SERVICE="paydochub"
 PNPM="$(command -v pnpm || echo /usr/bin/pnpm)"
