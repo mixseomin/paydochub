@@ -18,11 +18,12 @@ function isBlocked(slug: string): boolean {
 import { ArrowRight, ShieldAlert, FileText, KeyRound, ChevronRight } from "lucide-react";
 import { JsonLd } from "../components/JsonLd";
 import { breadcrumbs, SITE_URL } from "../lib/seo/breadcrumbs";
+import { platformHelp } from "../lib/platform-help";
 import { EMPLOYERS, findEmployer, relatedEmployers, isRichEmployer } from "../lib/employers";
 
 export const dynamicParams = false;
 
-const PORTAL_CHECKED = "Jun 2026"; // official portals curl-verified live on this date
+const PORTAL_CHECKED = "Dec 2026"; // every portal answered from two networks on this date; the 8 that did not were removed
 
 export function generateStaticParams() {
   return EMPLOYERS.map((e) => ({ company: e.slug }));
@@ -45,7 +46,8 @@ export async function generateMetadata({
     openGraph: { url: `/${e.slug}` },
     // Thin templated employers (only a name, no verified portal/platforms/screenshot) are
     // noindex+follow so the bulk stops signalling scaled content; rich pages stay indexable.
-    ...(isRichEmployer(e) ? {} : { robots: { index: false, follow: true } }),
+    // Live portal but no sourced platform steps yet: hidden from Google only, Bing still sends readers there.
+    ...(isRichEmployer(e) ? {} : e.portal ? { robots: { googleBot: { index: false, follow: true } } } : { robots: { index: false, follow: true } }),
   };
 }
 
@@ -60,6 +62,7 @@ export default async function CompanyPage({
 
   const platformList = e.platforms.length ? e.platforms.join(" and ") : "";
   const related = relatedEmployers(e.slug);
+  const help = platformHelp(e.platforms);
   let portalHost = "";
   try { if (e.portal) portalHost = new URL(e.portal).hostname.replace(/^www\./, ""); } catch {}
 
@@ -239,6 +242,26 @@ export default async function CompanyPage({
               as a substitute for a missing W-2.
             </p>
           </Section>
+
+          {/* Steps for the payroll system this employer actually runs */}
+          {help.map((h) => (
+            <Section key={h.name} title={`Where things are in ${h.name}`}>
+              <p className="text-base leading-relaxed mb-4">
+                {e.name} uses {h.name}. Menu names can differ a little, because each employer sets up its own copy.
+              </p>
+              <dl className="space-y-4 text-base leading-relaxed">
+                <div><dt className="font-bold">Pay stub</dt><dd>{h.stub}</dd></div>
+                <div><dt className="font-bold">W-2</dt><dd>{h.w2}</dd></div>
+                <div><dt className="font-bold">After you leave {e.name}</dt><dd>{h.left}</dd></div>
+              </dl>
+              <p className="text-xs text-muted mt-4">
+                Source:{" "}
+                {h.source.map((x, i) => (
+                  <span key={x.url}>{i > 0 && ", "}<a href={x.url} target="_blank" rel="noopener noreferrer" className="underline">{x.label}</a></span>
+                ))}
+              </p>
+            </Section>
+          ))}
 
           {/* 4. Stay safe */}
           <Section title="Stay safe">

@@ -1,4 +1,5 @@
 import employers from "../../data/employers.json";
+import { platformHelp } from "./platform-help";
 
 export type Employer = {
   name: string;
@@ -25,8 +26,9 @@ export const EMPLOYERS: Employer[] = employers as Employer[];
  * flip it back to indexed. Prune decision: earns-strategy 2026-07-11.
  */
 export function isRichEmployer(e: Employer): boolean {
-  const score = (e.portal ? 1 : 0) + (e.platforms.length ? 1 : 0) + (e.shot ? 1 : 0);
-  return score >= 2;
+  // Dec 2026: a screenshot or a platform name alone still left the page ~2/3 template (AdSense "Low value content").
+  // Now it takes a portal that answers plus sourced steps for that employer's payroll system.
+  return !!e.portal && platformHelp(e.platforms).length > 0;
 }
 
 const BY_SLUG = new Map(EMPLOYERS.map((e) => [e.slug, e]));

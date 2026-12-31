@@ -4,7 +4,7 @@ import { EMPLOYERS, isRichEmployer } from "./lib/employers";
 const BASE = "https://paydochub.com";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const today = "2026-06-24";
+  const today = "2026-12-31";
 
   const fixed: MetadataRoute.Sitemap = [
     { url: `${BASE}/`,              lastModified: today, changeFrequency: "weekly",  priority: 1 },
